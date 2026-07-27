@@ -1,0 +1,51 @@
+{% extends 'base.html' %}{% block content %}<section class="page-head">
+    <div>
+        <p class="eyebrow">MISSION OVERVIEW · {{now if now else 'REAL-TIME'}}</p>
+        <h1>Command center</h1>
+    </div><a class="btn btn-alert" href="{{url_for('operations.create',key='incidents')}}">+ Declare Incident</a>
+</section>
+<div class="alert-banner"><span class="pulse"></span><b>WATCH LEVEL:</b> Simulated weather advisory active. Validate
+    local intelligence before deployment.</div>
+<div class="metrics">{% for label,value in stats.items() %}<article class="metric">
+        <small>{{label}}</small><b>{{value}}</b><span>LIVE</span></article>{% endfor %}</div>
+<div class="row g-4 mt-1">
+    <div class="col-lg-8">
+        <div class="panel">
+            <div class="panel-title">Incident tempo <span>LAST 6 RECORDS</span></div><canvas id="tempo"
+                height="115"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel">
+            <div class="panel-title">Command notices</div>{% for n in notices %}<div class="notice">
+                <b>{{n.title}}</b><span>{{n.level}}</span>
+                <p>{{n.body}}</p>
+            </div>{% else %}<p class="muted">No broadcast notices.</p>{% endfor %}
+        </div>
+    </div>
+</div>
+<div class="panel mt-4">
+    <div class="panel-title">Active incident ledger</div>
+    <div class="table-responsive">
+        <table class="table command-table">
+            <thead>
+                <tr>
+                    <th>CODE</th>
+                    <th>CATEGORY</th>
+                    <th>SEVERITY</th>
+                    <th>LOCATION</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+            <tbody>{% for i in incidents %}<tr>
+                    <td><a href="{{url_for('operations.edit',key='incidents',item_id=i.id)}}">{{i.code}}</a></td>
+                    <td>{{i.category}}</td>
+                    <td><span class="badge sev-{{i.severity|lower}}">{{i.severity}}</span></td>
+                    <td>{{i.location}}</td>
+                    <td>{{i.status}}</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</div>{% endblock %}{% block scripts %}
+<script>new Chart(document.getElementById('tempo'), { type: 'line', data: { labels: [{% for i in incidents | reverse %}'{{i.created_at.strftime('% H:% M')}}', {% endfor %}], datasets: [{ data: [{% for i in incidents | reverse %}{{ i.victims }}, {% endfor %}], borderColor: '#24d6e6', backgroundColor: 'rgba(36,214,230,.1)', fill: true, tension: .35}]}, options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#8b9bb3' } }, y: { ticks: { color: '#8b9bb3' } } } }});</script>
+{% endblock %}
